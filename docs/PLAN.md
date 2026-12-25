@@ -17,6 +17,7 @@ what is being built, what was decided and why, what is done, what was not tested
 - [x] 10. Start page in English, Russian and Uzbek
 - [x] 11. The whole application in English, Russian and Uzbek
 - [x] 12. On a computer that does other work as well
+- [x] 13. On the internet, through a tunnel of its own
 
 ## Decisions
 
@@ -161,6 +162,11 @@ tells the models for search and speech how many processors they may use, because
 `docker-compose.tunnel.yml` it has a Cloudflare Tunnel of its own, as one more container and without an open port. The key of
 the model is entered on the server itself and stays invisible (`infra/use-model.sh`).
 
+**Behind a tunnel or proxy** (phase 13), Nginx itself sends visitors from `http://` to `https://`. Cloudflare can do that, too,
+but only for a whole domain, and other projects may be on the same one. `no-transform` keeps it from changing the pages: it can
+put scripts of its own into them, which their rules would block. The tunnel only logs what stops it, because when a visitor
+leaves early, it writes down the whole address, with the secret part of an invitation or what somebody searched for.
+
 **Ports** on the development machine: web 8090, Postgres 5434, Redis 6381, API 8020, frontend 3020 (the
 usual ones are taken by other projects).
 
@@ -185,7 +191,7 @@ usual ones are taken by other projects).
 
 ## Log
 
-- 2026-12-23: project started. Infrastructure code adapted from the author's `client-ops-portal`
+- 2026-12-23: project started. Infrastructure code adapted from an earlier project of the author
   (sessions with row-level security, SSE, refresh-token rotation, chunking, Nginx); the domain, permission
   engine, workflows, voice, configuration and interface are new.
 - 2026-12-23: all parts built. Three independent reviews, two of security and correctness and one of usability, made
@@ -264,6 +270,10 @@ usual ones are taken by other projects).
 - 2026-12-25: installed on the PC next to other projects, in a container of its own (LXD, with Docker inside). The limits, the
   tunnel and the script for the key come from that. The script had passed its first test and still did nothing in the real
   installation, without a word: a key from a file has no line break at its end, and the shell takes that for a failure.
+- 2026-12-26: the installation on the PC got a public address. All browser tests ran against it from another computer, through
+  the internet. They passed, and the logs showed two things that no test had asked for: whole addresses in the log of the
+  tunnel, and a question in the last moment before a spoken conversation broke off. That one began another turn although
+  nobody was there anymore, and the model would have been paid for it.
 
 ## Checked, and where
 
@@ -272,7 +282,7 @@ production images behind HTTPS. "Mac": an M1 Pro.
 
 | What | Where | Result |
 |---|---|---|
-| 818 backend tests, with a real PostgreSQL and Redis | Mac on 2026-12-25; the 635 of 2026-12-23 also on the PC | all pass; they reached 91 % of the lines on 2026-12-23 |
+| 819 backend tests, with a real PostgreSQL and Redis | Mac on 2026-12-26; the 635 of 2026-12-23 also on the PC | all pass; they reached 91 % of the lines on 2026-12-23 |
 | 352 unit tests of the pages | Mac on 2026-12-25; the 286 from before the start page also on the PC | all pass |
 | 273 browser tests: desktop, the layout for phones, the engines of Safari and Firefox, settings for the whole company, and people who speak | Mac and PC on 2026-12-25 | all pass, also with the limits of `docker-compose.shared.yml` |
 | Every page in Russian and Uzbek, 95 screens as on a computer and 19 as on a phone: is anything still in English, or wider than its place? | Mac, 2026-12-25 | nothing is |
@@ -288,7 +298,10 @@ production images behind HTTPS. "Mac": an M1 Pro.
 | The self-hosted speech service with four threads for each model, 12 sentences | PC, 2026-12-25 | first sound after 0.11 s, 2.6 times as fast as it is heard; a sentence is understood in 1.05 s |
 | Next to other projects, while 5 browsers test it: how long does another website on the same computer take? | PC, 2026-12-25 | 11 ms, the slowest of 25 requests 17 ms |
 | The same installation when nobody uses it | PC, 2026-12-25 | a sixth of one processor thread, 1.6 GB of memory |
-| Its container switched off without a warning | PC, 2026-12-25 | everything is back by itself after 47 s, nothing is lost |
+| The 273 browser tests through the public address, from another computer over the internet | PC, 2026-12-26 | all pass; one sign-in was lost on the way and passed 12 times when repeated |
+| The public address: `http://`, cookies, a forged sender, guessed passwords, other websites, documents in the storage of Cloudflare, TLS | PC, 2026-12-26 | leads to `https://`; only over HTTPS; the real address is recorded; over after 10 guesses for an account and 50 from an address, also with forged senders; cannot read anything; none are stored; 1.3 |
+| DeepSeek Flash through the public address: a question in each language, an answer from a document, a task after the OK, four spoken questions | PC, 2026-12-26 | works; the first word after 2.2 to 3.8 s; the voice began 2.2 to 3.4 s after the question was on the screen, and once only after 12 s |
+| Its container switched off without a warning | PC, 2026-12-25 and 2026-12-26 | everything is back by itself, nothing is lost; after 47 s, and with the public address after 98 s while other programs kept the disk busy |
 | `infra/use-model.sh`: typed, from a file, stopped with Ctrl+C, without input; with an invalid key for DeepSeek | Mac and PC, 2026-12-25 | the key is neither on the screen nor in a log; the page says that the key has to be checked |
 | Backend and worker killed in the middle of answers and workflows, twice on different versions | PC | nothing lost, nothing done twice |
 | Certificate from a test copy of Let's Encrypt (Pebble), renewal, redirect, TLS versions | PC | works |
@@ -311,11 +324,12 @@ production images behind HTTPS. "Mac": an M1 Pro.
 - **Amazon S3 and Cloudflare R2**, only an imitation. **A managed PostgreSQL**, not at all.
 - **The browser tests on GitHub.** The other checks run there with every push. The browser tests need more space than GitHub
   promises for a private repository, so there they only run by hand. Their steps ran on a clean copy of the project on the PC.
-- **Let's Encrypt itself**, and a server on the internet. That includes `docker-compose.tunnel.yml`: only its settings were
-  checked.
+- **Let's Encrypt itself.** The installation on the internet uses a tunnel, and that brings its own certificate.
 
 ## Known, and left like this
 
+- Cloudflare also accepts the outdated TLS 1.0 and 1.1. That is one setting for a whole domain (*Minimum TLS Version*), so it
+  is up to whoever owns the domain. Browsers of today use 1.3.
 - On Chinese holidays, DeepSeek costs half all day. The application does not know them and shows the price of a normal day.
 - The activity entry of a document that belongs to no team is only visible to its author and to administrators.
 - Whether "nothing fits" is right is a guess, see above. That is why the passages are always shown.

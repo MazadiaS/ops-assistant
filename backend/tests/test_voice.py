@@ -618,6 +618,20 @@ async def test_a_browser_that_goes_away(dana: Person, call: Call, model: Scripte
     assert messages[1]["stop_reason"] == "interrupted"
 
 
+async def test_a_question_in_the_last_moment(dana: Person, call: Call, model: ScriptedModel) -> None:
+    """The connection breaks right after it. Nobody would get the answer, so the model is not asked for one."""
+    model.pause = 0.05
+    model.will("word " * 100, "Nobody hears this.")
+    async with call(dana) as line:
+        await line.send("text", text="Tell me")
+        for _ in range(3):
+            await line.until("text.delta")
+        await line.send("text", text="Something else")
+    await asyncio.sleep(0.5)
+    assert len(model.requests) == 1
+    assert [message["role"] for message in await stored(dana, line)] == ["user", "assistant"]
+
+
 async def test_not_everything_is_made_in_advance(dana: Person, call: Call, model: ScriptedModel, mouth: Mouth) -> None:
     """Whoever interrupts a long answer should not have paid for all of it."""
     model.will(" ".join(f"This is the sentence with the number {number}." for number in range(10)))

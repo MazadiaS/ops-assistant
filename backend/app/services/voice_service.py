@@ -254,11 +254,12 @@ class VoiceSession:
             await finish_anyway(self._end(jobs))
 
     async def _end(self, jobs: list[asyncio.Task[None]]) -> None:
-        # First the turn: what the assistant has said so far belongs into the conversation.
-        await self._stop_turn()
-        self._drop_early_transcript()
+        # A question that is still waiting must not begin another turn. Nobody is there for it.
         for job in jobs:
             job.cancel()
+        # What the assistant has said so far belongs into the conversation.
+        await self._stop_turn()
+        self._drop_early_transcript()
         await asyncio.gather(*jobs, return_exceptions=True)
         with suppress(Exception):
             if self._transcriber:

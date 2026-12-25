@@ -1,0 +1,16 @@
+# On a server, behind a tunnel or proxy that takes care of HTTPS.
+# ${DOMAIN} is filled in when the container starts.
+server {
+    listen 80 default_server;
+
+    # Not every tunnel does this by itself. Cloudflare only does it if that is switched on for the whole domain.
+    if ($http_x_forwarded_proto = http) {
+        return 301 https://${DOMAIN}$request_uri;
+    }
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    # What we send is what arrives. Cloudflare can put scripts of its own into pages, and would here
+    # hide mail addresses behind one, which the rules of our pages then block.
+    add_header Cache-Control no-transform always;
+    include /etc/nginx/ops-locations.conf;
+}

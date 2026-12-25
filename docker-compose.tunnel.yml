@@ -24,6 +24,9 @@ services:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env}
       TUNNEL_URL: http://nginx:80
       TUNNEL_METRICS: 127.0.0.1:2000
+      # When a visitor leaves early, it would write down the whole address, also of invitations and of what somebody
+      # searched for. If the tunnel does not work, put TUNNEL_LOGLEVEL=info into .env for a while.
+      TUNNEL_LOGLEVEL: ${TUNNEL_LOGLEVEL:-fatal}
     read_only: true
     cap_drop: [ALL]
     cpus: 1

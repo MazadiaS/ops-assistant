@@ -222,7 +222,8 @@ docker compose exec backend python -m app.cli create-admin --email â€¦ --name â€
 **Behind a tunnel or another proxy** that takes care of HTTPS (Cloudflare Tunnel, Caddy, a load balancer), leave out
 `docker-compose.https.yml` and `ACME_EMAIL`. The application then listens on `127.0.0.1:8090` and expects exactly one
 proxy in front of it. With more, set `TRUSTED_PROXY_HOPS` to their number plus one: the limits for wrong passwords and
-the audit log need the real address of the visitor.
+the audit log need the real address of the visitor. Whoever comes with `http://` is sent on to `https://`, as long as the
+proxy says so in `X-Forwarded-Proto`.
 
 **With a Cloudflare Tunnel of its own**, use `docker-compose.tunnel.yml` in place of `docker-compose.https.yml`. The tunnel
 is one more container. The application then opens no port at all, and other tunnels on the same computer stay as they are.

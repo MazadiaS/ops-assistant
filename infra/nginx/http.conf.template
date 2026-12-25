@@ -1,4 +1,4 @@
-# Plain HTTP: on your own computer, or behind a tunnel or proxy that takes care of HTTPS.
+# Plain HTTP, on your own computer.
 server {
     listen 80 default_server;
     include /etc/nginx/ops-locations.conf;
