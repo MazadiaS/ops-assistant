@@ -1,0 +1,100 @@
+[project]
+name = "ops-assistant-backend"
+version = "1.0.0"
+description = "API, worker, assistant and voice sessions of Ops Assistant"
+requires-python = ">=3.12,<3.13"
+# requirements.txt is compiled from this list:
+#   uv pip compile pyproject.toml -o requirements.txt --python-version 3.12
+#   uv pip compile pyproject.toml --extra dev -o requirements-dev.txt --python-version 3.12
+dependencies = [
+  "alembic>=1.20",
+  "anthropic>=2.25,<3",
+  "argon2-cffi>=25.1",
+  "arq>=0.28",
+  "asyncpg>=0.32",
+  "boto3>=1.45",
+  "cryptography>=51",
+  "email-validator>=2.4",
+  "fastapi>=0.168",
+  "fastembed>=0.10",
+  "httpx2>=2.18",
+  "idna>=3.11",
+  "numpy>=2.3",
+  "onnxruntime>=1.32",
+  "openai>=3.75,<4",
+  "pgvector>=0.5",
+  "pydantic-settings>=2.16",
+  "pyjwt>=2.15",
+  "pypdf>=7.4",
+  "python-docx>=1.2",
+  "python-multipart>=0.0.37",
+  "redis>=5.3",
+  "sentry-sdk>=3.1",
+  "sqlalchemy[asyncio]>=2.1",
+  "tzdata>=2026.1",
+  "uvicorn[standard]>=0.58",
+  "websockets>=17",
+]
+
+[project.optional-dependencies]
+dev = [
+  "moto[server]>=5.2",
+  "mypy>=2.5",
+  "pytest>=9.2",
+  "pytest-asyncio>=1.5",
+  "pytest-timeout>=2.4",
+  "pytest-xdist>=3.6",
+  "reportlab>=4.2",
+  "ruff>=0.17",
+  "types-boto3[s3]",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "S", "SIM", "PTH", "RUF", "DTZ", "T20", "C4", "PIE", "RET"]
+ignore = [
+  "B008",   # FastAPI declares dependencies as defaults
+  "RUF001", # typographic quotes and dashes are intended
+  "RUF012", # SQLAlchemy and Pydantic class attributes
+  "S101",   # asserts narrow types
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "DTZ", "ASYNC"]
+"tests/conftest.py" = ["S", "DTZ", "ASYNC", "E402"] # the environment must be set before the app is imported
+"tests/test_real_model.py" = ["T20"]
+"app/cli.py" = ["T20"]
+"app/demo/data.py" = ["E501"]
+"app/words/*" = ["E501"]
+"scripts/*" = ["E501", "T20"]
+"alembic/versions/*" = ["E501", "S608"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+known-third-party = ["alembic"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+strict = true
+files = ["app"]
+
+[[tool.mypy.overrides]]
+module = ["arq.*", "docx.*", "fastembed.*", "onnxruntime.*", "pgvector.*"]
+ignore_missing_imports = true
+disallow_untyped_calls = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+markers = [
+  "model: loads the real local embedding model",
+  "live: calls an external model or speech service (needs credentials or a running server)",
+]
+addopts = "-m 'not live'"
+timeout = 60 # seconds for one test: a hang should fail, not wait forever

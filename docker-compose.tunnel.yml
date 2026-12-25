@@ -1,0 +1,43 @@
+# Online through a Cloudflare Tunnel of its own, on top of docker-compose.prod.yml. The assistant then opens
+# no port on this computer, and other tunnels do not have to be changed or restarted.
+#
+# Once, with a domain at Cloudflare and after "cloudflared tunnel login":
+#
+#   cloudflared tunnel create ops-assistant
+#   cloudflared tunnel route dns ops-assistant assistant.example.com
+#   cloudflared tunnel token ops-assistant
+#
+# The last one prints what belongs into .env as TUNNEL_TOKEN. Whoever has it can answer in the name of the
+# assistant, so treat it like a password.
+
+services:
+  nginx:
+    # Only the tunnel talks to it.
+    ports: !reset []
+
+  tunnel:
+    profiles: [app]
+    image: cloudflare/cloudflared:2026.12.2
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env}
+      TUNNEL_URL: http://nginx:80
+      TUNNEL_METRICS: 127.0.0.1:2000
+    read_only: true
+    cap_drop: [ALL]
+    cpus: 1
+    mem_limit: 256m
+    pids_limit: 128
+    depends_on:
+      nginx: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
+    logging:
+      driver: local
+      options: { max-size: 20m, max-file: "5" }

@@ -1,0 +1,60 @@
+# For a server, on top of docker-compose.yml. Put this into .env there:
+#
+#   COMPOSE_PROFILES=app,speech
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+#   DOMAIN=assistant.example.com
+#
+# Then "docker compose up -d --build" starts everything on http://127.0.0.1:8090, for a
+# tunnel or proxy on the same server that takes care of HTTPS. Without one, add
+# docker-compose.https.yml, or docker-compose.tunnel.yml for a Cloudflare Tunnel of its own.
+# Browsers only open the microphone on an https:// address.
+
+x-production: &production
+  ENVIRONMENT: production
+  PUBLIC_URL: https://${DOMAIN:?Set DOMAIN in .env}
+  COOKIE_SECURE: "true"
+  # The tunnel or proxy, and our Nginx. Tells apart who is signing in from where.
+  TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-2}
+
+x-logging: &logging
+  driver: local
+  options: { max-size: 20m, max-file: "5" }
+
+services:
+  db:
+    ports: !reset []
+    logging: *logging
+
+  redis:
+    ports: !reset []
+    logging: *logging
+
+  migrate:
+    environment: *production
+    logging: *logging
+
+  backend:
+    environment:
+      <<: *production
+      # Processes that answer requests.
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+    logging: *logging
+
+  worker:
+    environment: *production
+    logging: *logging
+
+  speech:
+    ports: !reset []
+    logging: *logging
+
+  frontend:
+    logging: *logging
+
+  nginx:
+    logging: *logging
+
+networks:
+  data:
+    # No way out to the internet either.
+    internal: true

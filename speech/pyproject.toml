@@ -1,0 +1,21 @@
+[project]
+name = "ops-assistant-speech"
+version = "1.0.0"
+description = "Speech recognition and speech output on the CPU, with the audio endpoints of OpenAI"
+# requirements.txt is compiled from this list. It is for the image, so without the builds for graphics cards:
+#   uv pip compile pyproject.toml -o requirements.txt --python-version 3.12 --python-platform linux --torch-backend cpu
+# On a Mac, or with a graphics card:  uv pip install -r pyproject.toml
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.120",
+    "faster-whisper>=1.2.1",
+    "numpy>=2",
+    "pocket-tts>=4.0.1",
+    "python-multipart>=0.0.20",
+    "torch>=2.5",
+    "uvicorn>=0.40",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

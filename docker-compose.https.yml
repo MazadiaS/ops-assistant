@@ -1,0 +1,30 @@
+# Directly on the internet, on top of the other two. Put this into .env on the server:
+#
+#   COMPOSE_PROFILES=app,speech
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml:docker-compose.https.yml
+#   DOMAIN=assistant.example.com
+#   ACME_EMAIL=you@example.com
+#
+# The domain has to point to this server, and ports 80 and 443 have to be open. Nginx then
+# gets its certificate from Let's Encrypt. With that you accept their terms of service:
+# https://letsencrypt.org/repository/
+
+services:
+  backend:
+    environment:
+      TRUSTED_PROXY_HOPS: "1"
+
+  nginx:
+    environment:
+      NGINX_ENVSUBST_TEMPLATE_DIR: /etc/nginx/https
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
+      ACME_DIRECTORY: ${ACME_DIRECTORY:-https://acme-v02.api.letsencrypt.org/directory}
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/var/lib/nginx-acme
+
+volumes:
+  certificates:

@@ -1,0 +1,40 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Playwright
+test-results/
+playwright-report/
+.auth/
+
+# Local runtime data
+/data/
+/backups/
+/backend/data/
+*.log
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Models of the speech server, when it runs outside of Docker
+speech/models/

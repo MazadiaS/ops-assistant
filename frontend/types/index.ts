@@ -1,0 +1,73 @@
+import type { components } from "./api";
+
+type Schemas = components["schemas"];
+
+/** The schemas list events as { "text.delta": …, … }. In the code it is easier to have one type for each. */
+type EventsOf<T> = { [Name in keyof T]: { event: Name; data: T[Name] } }[keyof T];
+/** On the WebSocket the name of a message is part of it. */
+type MessagesOf<T> = { [Name in keyof T]: { type: Name } & T[Name] }[keyof T];
+
+export type AgentEvent = EventsOf<Schemas["AgentEvents"]>;
+export type VoiceEvent = MessagesOf<Schemas["VoiceEvents"]>;
+export type VoiceCommand = Schemas["VoiceProtocol"]["from_browser"];
+export type VoiceState = Schemas["StateChanged"]["state"];
+export type VoiceMode = Schemas["Preferences"]["voice_mode"];
+
+export type Activity = Schemas["ActivityOut"];
+export type AdminConversation = Schemas["AdminConversationOut"];
+export type AdminConversationDetail = Schemas["AdminConversationDetail"];
+export type AdminMessage = Schemas["AdminMessageOut"];
+export type Article = Schemas["ArticleOut"];
+export type AssistantConfig = Schemas["ConfigOut"];
+export type AssistantConfigInput = Schemas["ConfigInput"];
+export type AssistantConfigSummary = Schemas["ConfigSummary"];
+export type AssistantStatus = Schemas["AssistantStatus"];
+export type Audit = Schemas["AuditOut"];
+export type Client = Schemas["ClientOut"];
+export type ClientStatus = Schemas["ClientStatus"];
+export type ClientSummary = Schemas["ClientSummary"];
+export type Colleague = Schemas["ColleagueOut"];
+export type CompanySettings = Schemas["CompanySettingsOut"];
+export type Contact = Schemas["ContactOut"];
+export type Conversation = Schemas["ConversationOut"];
+export type ConversationDetail = Schemas["ConversationDetail"];
+export type Document = Schemas["DocumentOut"];
+export type DocumentDetail = Schemas["DocumentDetail"];
+export type DocumentKind = Schemas["DocumentKind"];
+export type Effort = Schemas["ConfigInput"]["effort"] & string;
+export type Fact = Schemas["FactOut"];
+export type InputField = Schemas["InputField"];
+export type Invitation = Schemas["InvitationOut"];
+export type Me = Schemas["MeOut"];
+export type Message = Schemas["MessageOut"];
+export type Notification = Schemas["NotificationOut"];
+export type Permission = Schemas["Permission"];
+export type Person = Schemas["PersonOut"];
+export type PolicyException = Schemas["ExceptionOut"];
+export type PolicyMatrix = Schemas["PolicyMatrix"];
+export type Preferences = Schemas["Preferences"];
+export type Role = Schemas["Role"];
+export type Run = Schemas["RunOut"];
+export type RunStatus = Schemas["RunStatus"];
+export type RunSummary = Schemas["RunSummary"];
+export type RunInput = Schemas["RunInput"];
+export type Comment = Schemas["CommentOut"];
+export type SearchHit = Schemas["SearchHit"];
+export type Stats = Schemas["StatsOut"];
+export type Task = Schemas["TaskOut"];
+export type TaskKind = Schemas["TaskKind"];
+export type TaskPriority = Schemas["TaskPriority"];
+export type TaskStatus = Schemas["TaskStatus"];
+export type TaskSummary = Schemas["TaskSummary"];
+export type TaskUpdate = Schemas["TaskUpdate"];
+export type Team = Schemas["TeamDetail"];
+export type TeamRef = Schemas["TeamRef"];
+export type Token = Schemas["TokenOut"];
+export type ToolAccess = Schemas["ToolAccess"];
+export type ToolCall = Schemas["ToolCallOut"];
+export type User = Schemas["UserOut"];
+export type Via = Schemas["Via"];
+export type Workflow = Schemas["WorkflowOut"];
+export type WorkflowInput = Schemas["WorkflowInput"];
+export type WorkflowStep = Schemas["WorkflowInput"]["steps"][number];
+export type WorkflowSummary = Schemas["WorkflowSummary"];
